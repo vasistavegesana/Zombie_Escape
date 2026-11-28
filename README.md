@@ -24,7 +24,7 @@ The player has three health units. Each completed zombie hit removes exactly one
 - Gameplay: a complete two-stage start-to-extraction loop with eight enemies, health packs, and optional supply pickups.
 - Presentation: custom tactical-horror menu, character stat cards, premium HUD, hit feedback, mission alerts, and polished result screens.
 - Original art: distinct Survivor, Scout, Guardian, and infected sprites plus a glowing security-keycard objective with an animated beacon.
-- AI explanation: the current zombies use a deliberately simple direct-chase placeholder. The final design adds A-star pathfinding for obstacle-aware routes and a six-state behavior machine: Idle, Wander, Detect, Chase, Attack, and Search.
+- AI implementation: zombies use a sampled, weighted 2D navigation grid and A-star pathfinding to route around solid obstacles. The grid assigns higher travel costs near obstacles, preventing corner-cutting and preferring clearer paths. A six-state behavior machine (Idle, Wander, Detect, Chase, Attack, and Search) remains planned work.
 
 ## Open and run
 
@@ -47,4 +47,4 @@ The ready-to-run macOS app is included as `Releases/Zombie-Escape-macOS.zip`. Ex
 
 ## Final AI architecture
 
-The final version separates decision-making from navigation. A state machine decides whether a zombie should idle, wander, detect, chase, attack, or search. A-star pathfinding then calculates how the zombie reaches its current target around walls and furniture. This separation keeps the behavior understandable, testable, and fair to the player.
+The current implementation separates basic pursuit from navigation: zombies pursue the player when close enough, while A-star computes a route around walls and furniture. The grid is rebuilt after each level is generated and after a locked door opens; call `WorldDecomposer2D.RequestRebuild()` after placing or removing other runtime obstacles. The planned state machine would add idle, wander, detection, attack, and search decisions on top of this navigation layer.

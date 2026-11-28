@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 
 namespace ZombieEscape
 {
@@ -13,7 +14,16 @@ namespace ZombieEscape
 
         private Rigidbody2D body;
         private Transform player;
+        private WorldDecomposer2D world;
+        private readonly List<Vector2> currentPath = new List<Vector2>();
+        private int waypointIndex;
+        private Vector2Int lastTargetCell = new Vector2Int(int.MinValue, int.MinValue);
         private float nextAttackTime;
+        private float nextPathUpdateTime;
+
+        private const float RepathInterval = 0.35f;
+        private const float WaypointRadius = 0.18f;
+        private const float ArrivalRadius = 0.7f;
 
         public void Configure(float speed)
         {
@@ -35,6 +45,7 @@ namespace ZombieEscape
             {
                 player = controller.transform;
             }
+            world = FindFirstObjectByType<WorldDecomposer2D>();
         }
 
         private void FixedUpdate()
@@ -47,21 +58,26 @@ namespace ZombieEscape
             Vector2 offset = (Vector2)player.position - body.position;
             float distance = offset.magnitude;
 
-            // Deliverable #2 uses an intentionally simple placeholder chase.
-            // A* pathfinding and the full state machine are reserved for the final build.
-            if (distance <= chaseRange && distance > attackRange)
-            {
-                Vector2 step = offset.normalized * moveSpeed * Time.fixedDeltaTime;
-                body.MovePosition(body.position + step);
-                // Sprite artwork faces down in local space, so point local down
-                // toward the chase target to keep the infected facing its motion.
-                transform.up = -offset.normalized;
-            }
-
             if (distance <= attackRange)
             {
+                currentPath.Clear();
                 TryAttackPlayer();
+                return;
             }
+
+            if (distance > chaseRange || world == null)
+            {
+                currentPath.Clear();
+                return;
+            }
+
+            Vector2Int targetCell = world.GetCell(player.position);
+            if (targetCell != lastTargetCell || Time.time >= nextPathUpdateTime)
+            {
+                RecalculatePath(targetCell);
+            }
+
+            FollowPath();
         }
 
         private void OnCollisionStay2D(Collision2D collision)
@@ -81,6 +97,49 @@ namespace ZombieEscape
 
             nextAttackTime = Time.time + attackCooldown;
             GameManager.Instance.DamagePlayer(1);
+        }
+
+        private void RecalculatePath(Vector2Int targetCell)
+        {
+            nextPathUpdateTime = Time.time + RepathInterval;
+            lastTargetCell = targetCell;
+            currentPath.Clear();
+            waypointIndex = 0;
+
+            if (world.FindPath(body.position, player.position, out List<Vector2> path) && path != null)
+            {
+                currentPath.AddRange(path);
+                // The first point is the cell containing this zombie; skip it to
+                // avoid a needless small movement back toward the cell center.
+                if (currentPath.Count > 1) waypointIndex = 1;
+            }
+        }
+
+        private void FollowPath()
+        {
+            while (waypointIndex < currentPath.Count &&
+                   Vector2.Distance(body.position, currentPath[waypointIndex]) <= WaypointRadius)
+            {
+                waypointIndex++;
+            }
+
+            if (waypointIndex >= currentPath.Count) return;
+
+            Vector2 toWaypoint = currentPath[waypointIndex] - body.position;
+            float distance = toWaypoint.magnitude;
+            if (distance <= 0.001f) return;
+
+            // Kinematic arrive: reduce speed as the zombie approaches each A* node.
+            float speed = moveSpeed * Mathf.Clamp01(distance / ArrivalRadius);
+            Vector2 step = toWaypoint / distance * Mathf.Min(speed * Time.fixedDeltaTime, distance);
+            body.MovePosition(body.position + step);
+            transform.up = -toWaypoint.normalized;
+        }
+
+        private void OnEnable()
+        {
+            currentPath.Clear();
+            lastTargetCell = new Vector2Int(int.MinValue, int.MinValue);
         }
 
         public void TakeDamage(int amount)

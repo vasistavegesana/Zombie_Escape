@@ -71,6 +71,13 @@ namespace ZombieEscape
                 CreateLevelOneEnvironment();
                 CreateLevelOneGameplay();
             }
+
+            // Build the weighted navigation grid after all level colliders exist.
+            // Call Rebuild again after any later environment edit at runtime.
+            GameObject navigationObject = new GameObject("World Decomposer");
+            navigationObject.transform.SetParent(levelRoot.transform);
+            WorldDecomposer2D decomposer = navigationObject.AddComponent<WorldDecomposer2D>();
+            decomposer.Configure(new Vector2(-13f, -7f), new Vector2(26f, 14f), 0.5f);
         }
 
         private void CreateCamera()

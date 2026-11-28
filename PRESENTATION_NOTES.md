@@ -25,13 +25,13 @@ Demonstrate a loss by allowing health to reach zero, restart with R, then comple
 
 ## 5 Planned AI 3 minutes
 
-The prototype uses direct chase behavior so the team could prioritize the six core systems. The final build will combine two layers:
+The current build now uses A-star navigation on a sampled weighted grid. Solid obstacles block cells, while cells near obstacles cost more so zombies prefer clearer routes. The current pursuit behavior still uses a simple detection range; the fuller planned behavior system adds:
 
 - A state machine chooses Idle, Wander, Detect Player, Chase, Attack, or Search.
-- A-star pathfinding finds a valid route around walls and furniture to the current target.
+- A-star pathfinding finds a route around walls and furniture to the current target.
 
-The state machine answers what the zombie should do; A-star answers how it should get there. Normal, fast, and smart zombie types can share the architecture while using different movement speeds, detection ranges, and route choices. Nearby zombies can later receive an alert when one zombie detects the player.
+The state machine answers what the zombie should do; A-star answers how it should get there. Normal, fast, and smart zombie types can share the architecture while using different movement speeds, detection ranges, and route choices. Nearby zombies can later receive an alert when one zombie detects the player. The navigation grid is rebuilt after each level is generated; it should be rebuilt after any runtime obstacle placement or removal.
 
 ## 6 Wrap-up 1 minute
 
-Summarize that the prototype demonstrates the environment, all proposed core mechanics, and a complete playable loop. Remaining final-build work includes A-star navigation, the full state machine, animations, sound, improved art, and balancing.
+Summarize that the prototype demonstrates the environment, core mechanics, A-star obstacle-aware navigation, and a complete playable loop. Remaining final-build work includes the full state machine, zombie alerts/cooperation, animations, sound, and balancing.
