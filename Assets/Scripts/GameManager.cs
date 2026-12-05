@@ -17,6 +17,7 @@ namespace ZombieEscape
         private CharacterType selectedCharacter = CharacterType.Survivor;
         private int currentHealth;
         private int currentLevel = 1;
+        private bool gateOpened;
         private int supplies;
         private int zombiesDefeated;
         private string message = "Find the security key and reach the exit.";
@@ -123,6 +124,7 @@ namespace ZombieEscape
             supplies = 0;
             zombiesDefeated = 0;
             collectedKeys.Clear();
+            gateOpened = false;
             phase = GamePhase.Playing;
             Time.timeScale = 1f;
             bootstrap.BuildLevel(currentLevel);
@@ -137,6 +139,7 @@ namespace ZombieEscape
             supplies = 0;
             zombiesDefeated = 0;
             collectedKeys.Clear();
+            gateOpened = false;
             bootstrap.BuildLevel(currentLevel);
             PrepareMainMenu();
         }
@@ -171,6 +174,12 @@ namespace ZombieEscape
             return collectedKeys.Contains(keyId);
         }
 
+        public void NotifyGateOpened()
+        {
+            gateOpened = true;
+            ShowMessage("Gate unlocked. Reach the marked exit.");
+        }
+
         public void DamagePlayer(int amount)
         {
             if (!IsGameplayActive)
@@ -203,14 +212,17 @@ namespace ZombieEscape
                 return;
             }
 
-            if (currentLevel == 1)
+            if (currentLevel < 3)
             {
-                currentLevel = 2;
+                currentLevel++;
                 currentHealth = maximumHealth;
                 collectedKeys.Clear();
+                gateOpened = false;
                 bootstrap.BuildLevel(currentLevel);
                 ApplySelectedCharacter();
-                ShowMessage("LEVEL 2: The loading bay is darker and more dangerous.", 5f);
+                ShowMessage(currentLevel == 2
+                    ? "LEVEL 2: The loading bay is darker and more dangerous."
+                    : "LEVEL 3: Cross the rooftop and reach extraction.", 5f);
                 return;
             }
 
@@ -274,14 +286,14 @@ namespace ZombieEscape
             DrawTextShadow(new Rect(68, 155, 800, 96), "ESCAPE", 76, mint,
                 TextAnchor.MiddleLeft, displayFont, 4f);
             FillRect(new Rect(72, 249, 610, 2), new Color(mint.r, mint.g, mint.b, 0.72f));
-            DrawText(new Rect(72, 258, 610, 28), "TWO STAGES. THREE HEARTS. ONE WAY OUT.", 17,
+            DrawText(new Rect(72, 258, 610, 28), "THREE STAGES. THREE HEARTS. ONE WAY OUT.", 17,
                 new Color(0.72f, 0.8f, 0.82f), TextAnchor.MiddleLeft, FontStyle.Bold, bodyFont);
 
             DrawPanel(new Rect(760, 88, 452, 170), mint, 0.78f);
             DrawText(new Rect(790, 112, 390, 24), "MISSION BRIEF", 14, mint,
                 TextAnchor.MiddleLeft, FontStyle.Bold, monoFont);
             DrawText(new Rect(790, 145, 382, 72),
-                "Recover the security key. Break through the infected offices and loading bay. Reach extraction alive.",
+                "Recover security keys. Survive the offices and loading bay, then cross the rooftop to extraction.",
                 20, new Color(0.9f, 0.94f, 0.95f), TextAnchor.UpperLeft, FontStyle.Normal, bodyFont);
             DrawText(new Rect(790, 219, 382, 20), "THREAT LEVEL  //  SEVERE", 12,
                 new Color(1f, 0.39f, 0.36f), TextAnchor.MiddleLeft, FontStyle.Bold, monoFont);
@@ -356,7 +368,14 @@ namespace ZombieEscape
 
         private void DrawHud()
         {
-            Color accent = currentLevel == 1 ? new Color(0.18f, 0.94f, 0.86f) : new Color(0.78f, 0.42f, 1f);
+            Color accent = currentLevel == 1 ? new Color(0.18f, 0.94f, 0.86f)
+                : currentLevel == 2 ? new Color(0.78f, 0.42f, 1f)
+                : new Color(1f, 0.72f, 0.28f);
+            bool keySecured = HasKey("ExitKey");
+            string location = currentLevel == 1 ? "ABANDONED OFFICES"
+                : currentLevel == 2 ? "NIGHT LOADING BAY" : "ROOFTOP EXTRACTION";
+            string destination = currentLevel == 1 ? "OFFICE EXIT"
+                : currentLevel == 2 ? "ROOFTOP ACCESS" : "EXTRACTION ZONE";
 
             // Matches the camera's reserved viewport margin. This solid command
             // strip makes the HUD feel intentional and keeps gameplay fully clear.
@@ -369,18 +388,19 @@ namespace ZombieEscape
                 StrokeRect(new Rect(5, 5, 1270, 710), new Color(1f, 0.08f, 0.1f, 0.8f), 5f);
             }
 
-            DrawPanel(new Rect(24, 22, 386, 118), accent, 0.9f);
-            DrawText(new Rect(46, 36, 334, 20), $"SECTOR 0{currentLevel}  //  {CharacterName()}", 11, accent,
+            DrawPanel(new Rect(20, 16, 320, 120), accent, 0.96f);
+            DrawText(new Rect(42, 28, 276, 20), $"SURVIVOR  //  {CharacterName()}", 11, accent,
                 TextAnchor.MiddleLeft, FontStyle.Bold, monoFont);
-            DrawText(new Rect(46, 58, 165, 26), "VITAL STATUS", 20, Color.white,
+            DrawText(new Rect(42, 53, 215, 28), "VITAL STATUS", 21, Color.white,
                 TextAnchor.MiddleLeft, FontStyle.Bold, displayFont);
-            DrawText(new Rect(345, 60, 40, 22), $"{currentHealth}/3", 15,
+            DrawText(new Rect(265, 54, 53, 27), $"{currentHealth}/{maximumHealth}", 19,
                 currentHealth == 1 ? new Color(1f, 0.28f, 0.25f) : Color.white,
                 TextAnchor.MiddleRight, FontStyle.Bold, monoFont);
 
             for (int i = 0; i < maximumHealth; i++)
             {
-                Rect healthRect = new Rect(46 + i * 104, 92, 88, 18);
+                float segmentWidth = 276f / maximumHealth - 8f;
+                Rect healthRect = new Rect(42 + i * (segmentWidth + 8f), 96, segmentWidth, 17);
                 bool active = i < currentHealth;
                 FillRect(healthRect, active ? new Color(0.94f, 0.15f, 0.22f) : new Color(0.13f, 0.17f, 0.19f));
                 FillRect(new Rect(healthRect.x + 4, healthRect.y + 4, healthRect.width - 8, 2),
@@ -388,23 +408,41 @@ namespace ZombieEscape
                 StrokeRect(healthRect, active ? new Color(1f, 0.3f, 0.35f) : new Color(0.22f, 0.28f, 0.3f), 1f);
             }
 
-            DrawPanel(new Rect(876, 22, 380, 72), accent, 0.9f);
-            DrawHudDatum(new Rect(896, 36, 110, 44), "KEYCARD", HasKey("ExitKey") ? "SECURED" : "MISSING",
-                HasKey("ExitKey") ? new Color(0.22f, 1f, 0.54f) : new Color(1f, 0.38f, 0.32f));
-            DrawHudDatum(new Rect(1020, 36, 92, 44), "SUPPLIES", supplies.ToString("00"), Color.white);
-            DrawHudDatum(new Rect(1126, 36, 108, 44), "INFECTED", zombiesDefeated.ToString("00"), Color.white);
+            DrawPanel(new Rect(354, 16, 548, 120), accent, 0.96f);
+            DrawText(new Rect(376, 28, 340, 19), $"SECTOR 0{currentLevel} / 03    {location}", 11, accent,
+                TextAnchor.MiddleLeft, FontStyle.Bold, monoFont);
+            DrawText(new Rect(376, 52, 500, 31), !keySecured ? "FIND THE SECURITY KEY"
+                    : gateOpened ? $"REACH {destination}" : "UNLOCK THE RED GATE",
+                23, Color.white, TextAnchor.MiddleLeft, FontStyle.Bold, displayFont);
+            DrawText(new Rect(376, 91, 498, 17), !keySecured
+                    ? "KEY MISSING  •  Follow the red beacon"
+                    : gateOpened ? "GATE OPEN  •  Enter the green extraction zone"
+                    : "KEY SECURED  •  Touch the red gate to unlock it",
+                11, keySecured ? new Color(0.36f, 1f, 0.65f) : new Color(1f, 0.61f, 0.48f),
+                TextAnchor.MiddleLeft, FontStyle.Bold, monoFont);
+            for (int stage = 1; stage <= 3; stage++)
+            {
+                Rect pip = new Rect(728 + stage * 42, 35, 32, 5);
+                FillRect(pip, stage <= currentLevel ? accent : new Color(0.18f, 0.25f, 0.27f));
+            }
 
-            DrawText(new Rect(986, 105, 270, 22), "WASD  MOVE   •   SPACE  ATTACK", 10,
-                new Color(0.72f, 0.8f, 0.82f), TextAnchor.MiddleRight, FontStyle.Bold, monoFont);
+            DrawPanel(new Rect(916, 16, 344, 120), accent, 0.96f);
+            DrawHudDatum(new Rect(938, 29, 120, 44), "KEYCARD", keySecured ? "READY" : "MISSING",
+                keySecured ? new Color(0.36f, 1f, 0.65f) : new Color(1f, 0.48f, 0.4f));
+            DrawHudDatum(new Rect(1064, 29, 80, 44), "SUPPLIES", supplies.ToString("00"), Color.white);
+            DrawHudDatum(new Rect(1160, 29, 82, 44), "DEFEATED", zombiesDefeated.ToString("00"), Color.white);
+            FillRect(new Rect(938, 82, 300, 1), new Color(accent.r, accent.g, accent.b, 0.24f));
+            DrawText(new Rect(938, 92, 300, 26), "WASD / ARROWS  MOVE    SPACE  ATTACK", 10,
+                new Color(0.76f, 0.85f, 0.86f), TextAnchor.MiddleLeft, FontStyle.Bold, monoFont);
 
             if (Time.unscaledTime < messageUntil)
             {
-                Rect toast = new Rect(335, 644, 610, 52);
+                Rect toast = new Rect(320, 646, 640, 48);
                 FillRect(new Rect(toast.x + 4, toast.y + 5, toast.width, toast.height), new Color(0f, 0f, 0f, 0.4f));
                 FillRect(toast, new Color(0.025f, 0.045f, 0.052f, 0.97f));
                 FillRect(new Rect(toast.x, toast.y, 5, toast.height), accent);
                 StrokeRect(toast, new Color(accent.r, accent.g, accent.b, 0.36f), 1f);
-                DrawText(new Rect(toast.x + 24, toast.y + 8, toast.width - 48, 36), message.ToUpperInvariant(), 13,
+                DrawText(new Rect(toast.x + 24, toast.y + 6, toast.width - 48, 36), message.ToUpperInvariant(), 12,
                     Color.white, TextAnchor.MiddleCenter, FontStyle.Bold, monoFont);
             }
         }
@@ -426,7 +464,7 @@ namespace ZombieEscape
             DrawTextShadow(new Rect(330, 169, 620, 100), won ? "EXTRACTED" : "OVERRUN", 65, Color.white,
                 TextAnchor.MiddleCenter, displayFont, 3f);
             DrawText(new Rect(360, 273, 560, 48),
-                won ? "Both sectors cleared. You made it beyond the quarantine line."
+                won ? "All three sectors cleared. You made it beyond the quarantine line."
                     : "All three vital units were lost to the infected.",
                 18, new Color(0.75f, 0.82f, 0.84f), TextAnchor.MiddleCenter, FontStyle.Normal, bodyFont);
 

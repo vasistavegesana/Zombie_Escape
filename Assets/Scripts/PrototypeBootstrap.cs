@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace ZombieEscape
 {
-    // Builds two complete levels from original code-generated shapes.
+    // Builds three complete levels from original code-generated shapes.
     public class PrototypeBootstrap : MonoBehaviour
     {
         private Sprite squareSprite;
@@ -61,7 +61,12 @@ namespace ZombieEscape
             levelRoot = new GameObject($"Level {levelNumber}");
             CreateBoundaries(levelNumber);
 
-            if (levelNumber == 2)
+            if (levelNumber == 3)
+            {
+                CreateLevelThreeEnvironment();
+                CreateLevelThreeGameplay();
+            }
+            else if (levelNumber == 2)
             {
                 CreateLevelTwoEnvironment();
                 CreateLevelTwoGameplay();
@@ -98,18 +103,20 @@ namespace ZombieEscape
 
         private void CreateBoundaries(int levelNumber)
         {
-            Color floor = levelNumber == 1
-                ? new Color(0.09f, 0.12f, 0.15f)
-                : new Color(0.075f, 0.085f, 0.12f);
-            Color wall = levelNumber == 1
-                ? new Color(0.25f, 0.31f, 0.36f)
-                : new Color(0.27f, 0.22f, 0.34f);
+            Color floor = levelNumber == 1 ? new Color(0.09f, 0.12f, 0.15f)
+                : levelNumber == 2 ? new Color(0.075f, 0.085f, 0.12f)
+                : new Color(0.065f, 0.12f, 0.14f);
+            Color wall = levelNumber == 1 ? new Color(0.25f, 0.31f, 0.36f)
+                : levelNumber == 2 ? new Color(0.27f, 0.22f, 0.34f)
+                : new Color(0.18f, 0.38f, 0.4f);
 
             CreateVisual("Floor", Vector2.zero, new Vector2(26f, 14f), floor, -10);
             CreateVisual("Floor Accent Top", new Vector2(0f, 5.9f), new Vector2(25.5f, 0.13f),
-                levelNumber == 1 ? new Color(0.08f, 0.5f, 0.52f) : new Color(0.46f, 0.2f, 0.58f), -8);
+                levelNumber == 1 ? new Color(0.08f, 0.5f, 0.52f) : levelNumber == 2
+                    ? new Color(0.46f, 0.2f, 0.58f) : new Color(0.84f, 0.52f, 0.16f), -8);
             CreateVisual("Floor Accent Bottom", new Vector2(0f, -5.9f), new Vector2(25.5f, 0.13f),
-                levelNumber == 1 ? new Color(0.08f, 0.5f, 0.52f) : new Color(0.46f, 0.2f, 0.58f), -8);
+                levelNumber == 1 ? new Color(0.08f, 0.5f, 0.52f) : levelNumber == 2
+                    ? new Color(0.46f, 0.2f, 0.58f) : new Color(0.84f, 0.52f, 0.16f), -8);
 
             CreateWall("North Wall", new Vector2(0f, 7f), new Vector2(26.6f, 0.5f), wall);
             CreateWall("South Wall", new Vector2(0f, -7f), new Vector2(26.6f, 0.5f), wall);
@@ -178,8 +185,8 @@ namespace ZombieEscape
             CreateLabel("LEVEL 2  -  NIGHT LOADING BAY", new Vector2(0f, 6.25f), new Color(0.84f, 0.45f, 1f), 30);
             CreateLabel("START", new Vector2(-10.5f, 5.8f), new Color(0.65f, 0.4f, 1f), 42);
             CreateLabel("SECURITY KEYCARD", new Vector2(-0.5f, -5.8f), new Color(1f, 0.35f, 0.25f), 36);
-            CreateLabel("FINAL SECURITY DOOR", new Vector2(3f, 0.3f), new Color(1f, 0.45f, 0.35f), 32);
-            CreateLabel("FINAL EXIT", new Vector2(10.5f, -5.8f), new Color(0.35f, 1f, 0.45f), 42);
+            CreateLabel("SECURITY DOOR", new Vector2(3f, 0.3f), new Color(1f, 0.45f, 0.35f), 32);
+            CreateLabel("ROOFTOP ACCESS", new Vector2(10.5f, -5.8f), new Color(0.35f, 1f, 0.45f), 42);
         }
 
         private void CreateLevelTwoGameplay()
@@ -199,6 +206,53 @@ namespace ZombieEscape
             CreateZombie("Dock Zombie D", new Vector2(6f, -1f), 2.6f, new Color(0.58f, 0.9f, 0.18f));
             CreateZombie("Dock Runner", new Vector2(10f, 3.7f), 3f, new Color(0.82f, 1f, 0.25f));
             CreateExit(new Vector2(11.2f, -5.2f));
+        }
+
+        private void CreateLevelThreeEnvironment()
+        {
+            Color concrete = new Color(0.18f, 0.38f, 0.4f);
+            Color machinery = new Color(0.42f, 0.45f, 0.38f);
+            Color hazard = new Color(0.88f, 0.55f, 0.12f);
+
+            // The central security fence has one locked opening at y = 0.
+            CreateWall("Rooftop Fence North", new Vector2(3f, 4f), new Vector2(0.55f, 6f), concrete);
+            CreateWall("Rooftop Fence South", new Vector2(3f, -4f), new Vector2(0.55f, 6f), concrete);
+            CreateWall("Vent Bank West", new Vector2(-7.6f, 1.4f), new Vector2(2.6f, 1f), machinery);
+            CreateWall("Generator", new Vector2(-3.2f, -3.7f), new Vector2(1.6f, 1.3f), machinery);
+            CreateWall("Vent Bank Center", new Vector2(-1.1f, 3.6f), new Vector2(2.4f, 0.8f), machinery);
+            CreateWall("Antenna Base", new Vector2(7.3f, 2.1f), new Vector2(1.1f, 2.1f), machinery);
+            CreateWall("Supply Crates", new Vector2(8.3f, -3.6f), new Vector2(2.3f, 0.8f), machinery);
+            CreateWall("Helipad Barrier", new Vector2(5.7f, -1.6f), new Vector2(0.35f, 2f), hazard);
+
+            CreateVisual("Helipad Marking Horizontal", new Vector2(10.2f, 0.1f), new Vector2(2.3f, 0.15f), hazard, -4);
+            CreateVisual("Helipad Marking Vertical", new Vector2(10.2f, 0.1f), new Vector2(0.15f, 2.3f), hazard, -4);
+            CreateLabel("LEVEL 3  -  ROOFTOP EXTRACTION", new Vector2(0f, 6.25f),
+                new Color(1f, 0.72f, 0.28f), 30);
+            CreateLabel("START", new Vector2(-10.5f, -5.9f), Color.cyan, 42);
+            CreateLabel("SECURITY KEYCARD", new Vector2(-9.4f, 4.9f), new Color(1f, 0.35f, 0.25f), 36);
+            CreateLabel("ROOFTOP GATE", new Vector2(3f, 1.1f), hazard, 36);
+            CreateLabel("EXTRACTION", new Vector2(10.5f, 5.8f), new Color(0.35f, 1f, 0.45f), 42);
+        }
+
+        private void CreateLevelThreeGameplay()
+        {
+            CreatePlayer(new Vector2(-10.5f, -5f));
+            CreateDoor(new Vector2(3f, 0f), new Vector2(0.65f, 2f));
+            CreatePickup("Rooftop Security Key", new Vector2(-9.4f, 4.1f), PickupType.Key, "ExitKey", 1,
+                new Color(1f, 0.17f, 0.12f));
+            CreatePickup("Rooftop Health Pack", new Vector2(-4.7f, 4.8f), PickupType.Health, "Health", 1,
+                new Color(0.18f, 1f, 0.35f));
+            CreatePickup("Generator Supplies", new Vector2(-3.2f, -5.3f), PickupType.Supplies, "Supplies", 1,
+                new Color(1f, 0.75f, 0.12f));
+            CreatePickup("Helipad Supplies", new Vector2(6.5f, 5f), PickupType.Supplies, "Supplies", 2,
+                new Color(1f, 0.75f, 0.12f));
+
+            CreateZombie("Vent Zombie", new Vector2(-7.2f, 3.5f), 2.3f, new Color(0.55f, 0.95f, 0.25f));
+            CreateZombie("Generator Zombie", new Vector2(-2f, -4.8f), 2.45f, new Color(0.5f, 0.9f, 0.2f));
+            CreateZombie("Gate Zombie", new Vector2(0.5f, 0f), 2.55f, new Color(0.65f, 0.95f, 0.25f));
+            CreateZombie("Helipad Runner", new Vector2(7f, 4.3f), 3f, new Color(0.82f, 1f, 0.25f));
+            CreateZombie("Extraction Zombie", new Vector2(10.2f, -2.3f), 2.6f, new Color(0.58f, 0.9f, 0.18f));
+            CreateExit(new Vector2(11.2f, 5.2f));
         }
 
         private void CreatePlayer(Vector2 position)

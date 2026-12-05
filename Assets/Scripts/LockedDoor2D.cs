@@ -18,7 +18,7 @@ namespace ZombieEscape
             if (GameManager.Instance.HasKey(requiredKey))
             {
                 opened = true;
-                GameManager.Instance.ShowMessage("Security door unlocked.");
+                GameManager.Instance.NotifyGateOpened();
                 GetComponent<Collider2D>().enabled = false;
                 GetComponent<SpriteRenderer>().color = new Color(0.25f, 0.8f, 0.35f, 0.28f);
                 WorldDecomposer2D decomposer = FindFirstObjectByType<WorldDecomposer2D>();
