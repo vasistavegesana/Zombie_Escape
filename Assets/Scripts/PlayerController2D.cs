@@ -108,7 +108,7 @@ namespace ZombieEscape
             foreach (Collider2D hit in hits)
             {
                 ZombieController2D zombie = hit.GetComponent<ZombieController2D>();
-                if (zombie != null)
+                if (zombie != null && WorldDecomposer2D.HasClearLine(body.position, zombie.transform.position))
                 {
                     zombie.TakeDamage(1);
                     hitZombie = true;

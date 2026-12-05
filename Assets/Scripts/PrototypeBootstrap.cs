@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace ZombieEscape
 {
-    // Builds two complete levels from original code-generated shapes.
+    // Builds the three sectors from reusable scene objects.
     public class PrototypeBootstrap : MonoBehaviour
     {
         private Sprite squareSprite;
@@ -13,6 +13,7 @@ namespace ZombieEscape
         private Sprite keycardSprite;
         private GameObject levelRoot;
         private GameManager gameManager;
+        private Camera gameCamera;
 
         private void Awake()
         {
@@ -61,7 +62,11 @@ namespace ZombieEscape
             levelRoot = new GameObject($"Level {levelNumber}");
             CreateBoundaries(levelNumber);
 
-            if (levelNumber == 2)
+            if (levelNumber == 3)
+            {
+                CreateLevelThree();
+            }
+            else if (levelNumber == 2)
             {
                 CreateLevelTwoEnvironment();
                 CreateLevelTwoGameplay();
@@ -83,17 +88,27 @@ namespace ZombieEscape
         private void CreateCamera()
         {
             GameObject cameraObject = new GameObject("Main Camera");
-            Camera gameCamera = cameraObject.AddComponent<Camera>();
+            gameCamera = cameraObject.AddComponent<Camera>();
             cameraObject.tag = "MainCamera";
             cameraObject.transform.position = new Vector3(0f, 0f, -10f);
             gameCamera.orthographic = true;
-            gameCamera.orthographicSize = 8.2f;
-            // Reserve the upper 21% of the window exclusively for the HUD. The
-            // world renders below it, so health and objective panels never hide
-            // any floor, enemies, pickups, or walkable space.
-            gameCamera.rect = new Rect(0f, 0f, 1f, 0.79f);
             gameCamera.backgroundColor = new Color(0.012f, 0.018f, 0.028f);
             gameCamera.clearFlags = CameraClearFlags.SolidColor;
+            FitCamera();
+        }
+
+        private void LateUpdate() => FitCamera();
+
+        private void FitCamera()
+        {
+            // Match the UI's scaled canvas and leave its top 151 units for the HUD.
+            float scale = Mathf.Min(Screen.width / 1280f, Screen.height / 720f);
+            float width = 1280f * scale;
+            float height = 569f * scale;
+            gameCamera.pixelRect = new Rect((Screen.width - width) / 2f, (Screen.height - 720f * scale) / 2f,
+                width, height);
+            gameCamera.aspect = width / height;
+            gameCamera.orthographicSize = Mathf.Max(7.6f, 13.6f / gameCamera.aspect);
         }
 
         private void CreateBoundaries(int levelNumber)
@@ -178,8 +193,8 @@ namespace ZombieEscape
             CreateLabel("LEVEL 2  -  NIGHT LOADING BAY", new Vector2(0f, 6.25f), new Color(0.84f, 0.45f, 1f), 30);
             CreateLabel("START", new Vector2(-10.5f, 5.8f), new Color(0.65f, 0.4f, 1f), 42);
             CreateLabel("SECURITY KEYCARD", new Vector2(-0.5f, -5.8f), new Color(1f, 0.35f, 0.25f), 36);
-            CreateLabel("FINAL SECURITY DOOR", new Vector2(3f, 0.3f), new Color(1f, 0.45f, 0.35f), 32);
-            CreateLabel("FINAL EXIT", new Vector2(10.5f, -5.8f), new Color(0.35f, 1f, 0.45f), 42);
+            CreateLabel("SECURITY DOOR", new Vector2(3f, 0.3f), new Color(1f, 0.45f, 0.35f), 32);
+            CreateLabel("EXIT TO TRANSIT", new Vector2(10.5f, -5.8f), new Color(0.35f, 1f, 0.45f), 36);
         }
 
         private void CreateLevelTwoGameplay()
@@ -199,6 +214,45 @@ namespace ZombieEscape
             CreateZombie("Dock Zombie D", new Vector2(6f, -1f), 2.6f, new Color(0.58f, 0.9f, 0.18f));
             CreateZombie("Dock Runner", new Vector2(10f, 3.7f), 3f, new Color(0.82f, 1f, 0.25f));
             CreateExit(new Vector2(11.2f, -5.2f));
+        }
+
+        private void CreateLevelThree()
+        {
+            Color steel = new Color(0.28f, 0.33f, 0.39f);
+            Color amber = new Color(0.98f, 0.65f, 0.28f);
+            CreateWall("West Checkpoint Wall", new Vector2(-2f, -4.2f), new Vector2(0.5f, 5.6f), steel);
+            CreateWall("East Checkpoint Wall", new Vector2(-2f, 4.2f), new Vector2(0.5f, 5.6f), steel);
+            CreateDoor(new Vector2(-2f, 0f), new Vector2(0.7f, 2.8f));
+            CreateWall("Train Car", new Vector2(4.2f, 2.6f), new Vector2(7f, 1.6f), steel);
+            CreateWall("Ticket Booth", new Vector2(-8.5f, 0f), new Vector2(1.6f, 3f), steel);
+            CreateWall("Platform Barrier", new Vector2(5.5f, -3.2f), new Vector2(5.6f, 0.45f), steel);
+            CreateWall("Signal Cabinet", new Vector2(9.5f, 0.6f), new Vector2(0.9f, 2.4f), steel);
+            CreateLabel("LEVEL 3  -  TRANSIT TERMINAL", new Vector2(0f, 6.25f), amber, 32);
+            CreateLabel("TRAIN CAR", new Vector2(4.2f, 2.6f), amber, 30);
+            CreateLabel("SECURITY KEYCARD", new Vector2(-7f, 5.7f), Color.red, 32);
+            CreateLabel("EXTRACTION", new Vector2(10.4f, 5.9f), Color.green, 36);
+            CreatePlayer(new Vector2(-11f, -5f));
+            CreatePickup("Terminal Keycard", new Vector2(-7f, 4.8f), PickupType.Key, "ExitKey", 1, Color.red);
+            CreatePickup("Platform Medkit", new Vector2(3.5f, -4.8f), PickupType.Health, "Health", 1, Color.green);
+            CreatePickup("Booth Supplies", new Vector2(-5f, -4f), PickupType.Supplies, "Supplies", 2, Color.yellow);
+            CreatePickup("Platform Supplies", new Vector2(1f, 4.8f), PickupType.Supplies, "Supplies", 2, Color.yellow);
+            CreateZombie("Booth Guard", new Vector2(-6f, 1.8f), 2.2f, Color.green);
+            CreateZombie("Ticket Runner", new Vector2(-4.8f, -2f), 2.85f, Color.yellow);
+            CreateZombie("Platform Infected", new Vector2(4f, -1.4f), 2.4f, Color.green);
+            CreateZombie("Platform Runner", new Vector2(8.5f, -4.9f), 3f, Color.yellow);
+            CreateZombie("Extraction Tracker", new Vector2(8.8f, 4.7f), 2.5f, new Color(0.55f, 0.6f, 1f), true);
+            CreateExit(new Vector2(11f, 5f));
+        }
+
+        internal void DrawZombieStates()
+        {
+            Camera camera = Camera.main;
+            foreach (ZombieController2D zombie in levelRoot.GetComponentsInChildren<ZombieController2D>())
+            {
+                Vector3 point = camera.WorldToScreenPoint(zombie.transform.position);
+                GUI.Label(new Rect(point.x - 51f, Screen.height - point.y - 32f, 102f, 24f),
+                    zombie.DemoLabel, GUI.skin.box);
+            }
         }
 
         private void CreatePlayer(Vector2 position)
@@ -279,13 +333,13 @@ namespace ZombieEscape
             }
         }
 
-        private void CreateZombie(string objectName, Vector2 position, float speed, Color color)
+        private void CreateZombie(string objectName, Vector2 position, float speed, Color color, bool tracker = false)
         {
             Color tint = zombieSprite != null ? Color.Lerp(Color.white, color, 0.12f) : color;
             GameObject zombie = CreateActor(objectName, position, new Vector2(0.72f, 0.72f), tint, 9,
                 zombieSprite);
             ZombieController2D controller = zombie.AddComponent<ZombieController2D>();
-            controller.Configure(speed);
+            controller.Configure(speed, tracker);
             if (speed > 2.7f)
             {
                 zombie.transform.localScale *= 0.84f;

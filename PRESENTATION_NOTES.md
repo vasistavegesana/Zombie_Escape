@@ -1,37 +1,23 @@
-# Zombie Escape Prototype Presentation
+# Zombie Escape Live Presentation
 
-Target length: 12 to 13 minutes. Assign one speaker to every section before presenting.
+Aim for seven minutes. Assign the three sections to three speakers. Run the macOS build or Unity Game view and use the keyboard shortcuts below.
 
-## 1 Concept recap 1 minute
+## 1 Title and strategy — 2 minutes
 
-Zombie Escape is a top-down survival game set in an abandoned building during a zombie outbreak. The player's objective is to explore, collect the security key and supplies, survive the zombies, unlock the security passage, and escape.
+- Show How to Play with **H**, return with **Esc**, then show Credits with **C**.
+- Pick Scout to show a safe route, or Guardian to show wider melee reach. Explain the speed and attack tradeoff.
+- Start the Abandoned Offices and point out the glowing red keycard, locked door, green exit, medkits, and optional supplies.
 
-## 2 Environment walkthrough 1.5 minutes
+## 2 Zombie AI demonstration — 3 minutes
 
-Show the two-room building, center security door, furniture obstacles, pickup locations, and the exit. Explain that the visuals are code-generated original content for a reproducible prototype.
+- Press **F1**. Stay near the starting area briefly to show Idle scanning and Wander.
+- Approach the office zombie from its room until its label changes to Detect and its sprite flashes amber. Step away as Chase begins.
+- Move around the reception desk to break line of sight. Point out Search and the last known position. Explain that nearby idle or wandering zombies can investigate a shared sighting.
+- Show the zombie steering around desks and walls. Explain that the state chooses the goal and weighted A* chooses a route on the grid. Open the security door and explain why the grid updates.
+- Let an enemy approach melee range to show Attack, or demonstrate health loss and the return-to-title loop during rehearsal.
 
-## 3 Core mechanics demonstration 5 minutes
+## 3 Progression and finish — 2 minutes
 
-- Move with WASD or the arrow keys.
-- Collect the red key and show the HUD update.
-- Collect supplies and a health pack.
-- Attack a zombie with Space and explain the short melee range.
-- Touch the locked door before and after collecting the key.
-- Point out the health loss when a zombie reaches the player.
-
-## 4 Complete gameplay loop 1.5 minutes
-
-Demonstrate a loss by allowing health to reach zero, restart with R, then complete a winning run by collecting the key and reaching the green exit.
-
-## 5 Planned AI 3 minutes
-
-The current build now uses A-star navigation on a sampled weighted grid. Solid obstacles block cells, while cells near obstacles cost more so zombies prefer clearer routes. The current pursuit behavior still uses a simple detection range; the fuller planned behavior system adds:
-
-- A state machine chooses Idle, Wander, Detect Player, Chase, Attack, or Search.
-- A-star pathfinding finds a route around walls and furniture to the current target.
-
-The state machine answers what the zombie should do; A-star answers how it should get there. Normal, fast, and smart zombie types can share the architecture while using different movement speeds, detection ranges, and route choices. Nearby zombies can later receive an alert when one zombie detects the player. The navigation grid is rebuilt after each level is generated; it should be rebuilt after any runtime obstacle placement or removal.
-
-## 6 Wrap-up 1 minute
-
-Summarize that the prototype demonstrates the environment, core mechanics, A-star obstacle-aware navigation, and a complete playable loop. Remaining final-build work includes the full state machine, zombie alerts/cooperation, animations, sound, and balancing.
+- Collect a red keycard and leave through the green exit in each sector. The offices exit is northeast, the loading bay exit is southeast, and the transit exit is northeast.
+- Show the Transit Terminal layout and point out the tracker and the runners. Near the train car, explain how cover affects detection and how the slower tracker searches longer.
+- Show the extraction result and score. Press **R** or select **Return to Command** to show the complete loop. Have each speaker face the audience for their explanation while a teammate plays.

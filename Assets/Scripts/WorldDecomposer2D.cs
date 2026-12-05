@@ -92,7 +92,7 @@ namespace ZombieEscape
             if (rebuildRequested) Rebuild();
         }
 
-        public bool FindPath(Vector2 start, Vector2 goal, out List<Vector2> path)
+        public bool FindPath(Vector2 start, Vector2 goal, out List<Vector2> path, float clearanceWeight = 1f)
         {
             path = null;
             if (terrainCosts == null || rows == 0 || columns == 0) return false;
@@ -144,7 +144,8 @@ namespace ZombieEscape
                                          !IsWalkable(cell.x, cell.y + columnOffset))) continue;
 
                         float stepCost = diagonal ? 14f : 10f;
-                        float tentativeG = gScore[cell.x, cell.y] + stepCost + terrainCosts[nextRow, nextColumn] * 10f;
+                        float tentativeG = gScore[cell.x, cell.y] + stepCost +
+                            terrainCosts[nextRow, nextColumn] * 10f * clearanceWeight;
                         if (tentativeG >= gScore[nextRow, nextColumn]) continue;
 
                         Vector2Int next = new Vector2Int(nextRow, nextColumn);
@@ -216,7 +217,14 @@ namespace ZombieEscape
             return false;
         }
 
-        private bool IsNavigationObstacle(Collider2D collider)
+        internal static bool HasClearLine(Vector2 from, Vector2 to)
+        {
+            foreach (RaycastHit2D hit in Physics2D.LinecastAll(from, to))
+                if (IsNavigationObstacle(hit.collider)) return false;
+            return true;
+        }
+
+        private static bool IsNavigationObstacle(Collider2D collider)
         {
             if (collider == null || collider.isTrigger) return false;
             if (collider.GetComponentInParent<PlayerController2D>() != null ||
