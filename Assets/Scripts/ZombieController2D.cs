@@ -11,6 +11,8 @@ namespace ZombieEscape
         public string DemoLabel => tracker ? $"Tracker {State}" : runner ? $"Runner {State}" : State.ToString();
 
         private Rigidbody2D body;
+        private CircleCollider2D ownCollider;
+        private Collider2D playerCollider;
         private Transform player;
         private WorldDecomposer2D world;
         private float moveSpeed = 2.25f;
@@ -36,6 +38,7 @@ namespace ZombieEscape
         private void Awake()
         {
             body = GetComponent<Rigidbody2D>();
+            ownCollider = GetComponent<CircleCollider2D>();
             body.gravityScale = 0f;
             body.freezeRotation = true;
             body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
@@ -43,7 +46,9 @@ namespace ZombieEscape
 
         private void Start()
         {
-            player = transform.parent.GetComponentInChildren<PlayerController2D>().transform;
+            PlayerController2D controller = transform.parent.GetComponentInChildren<PlayerController2D>();
+            player = controller.transform;
+            playerCollider = controller.GetComponent<Collider2D>();
             world = transform.parent.GetComponentInChildren<WorldDecomposer2D>();
             home = body.position;
             art = GetComponent<SpriteRenderer>();
@@ -58,7 +63,9 @@ namespace ZombieEscape
             Vector2 playerPosition = player.position;
             float distance = Vector2.Distance(body.position, playerPosition);
             float sightRange = State == Behavior.Chase || State == Behavior.Attack ? 7f : 5.5f;
-            bool seesPlayer = distance <= sightRange && WorldDecomposer2D.HasClearLine(body.position, playerPosition);
+            // Physical contact also counts as detection if a ray grazes nearby scenery.
+            bool seesPlayer = distance <= sightRange &&
+                (ownCollider.IsTouching(playerCollider) || WorldDecomposer2D.HasClearLine(body.position, playerPosition));
             if (seesPlayer) lastSeen = playerPosition;
 
             // The state chooses a goal. The weighted A* grid handles navigation.

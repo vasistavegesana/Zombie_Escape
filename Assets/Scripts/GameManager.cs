@@ -14,6 +14,16 @@ namespace ZombieEscape
         private static readonly Color Blood = new Color(0.95f, 0.28f, 0.26f);
         private static readonly Color Evacuation = new Color(0.28f, 0.82f, 0.55f);
         private static readonly Color Amber = new Color(0.94f, 0.67f, 0.30f);
+        private const int FinalLevel = 5;
+        private static readonly string[] SectorNames =
+        {
+            "", "ABANDONED OFFICES", "NIGHT LOADING BAY", "TRANSIT TERMINAL",
+            "TREATMENT PLANT", "QUARANTINE CHECKPOINT"
+        };
+        private static readonly string[] Destinations =
+        {
+            "", "OFFICE EXIT", "BAY EXIT", "TERMINAL EXIT", "PLANT EXIT", "EVACUATION"
+        };
 
         private readonly HashSet<string> collectedKeys = new HashSet<string>();
         private PrototypeBootstrap bootstrap;
@@ -134,7 +144,7 @@ namespace ZombieEscape
             Time.timeScale = 1f;
             bootstrap.BuildLevel(currentLevel);
             ApplySelectedCharacter();
-            ShowMessage("LEVEL 1: Find the red key and escape the offices.", 5f);
+            ShowMessage($"SECTOR {currentLevel}: Find the keycard and reach the exit.", 5f);
         }
 
         public void ReturnToMenu()
@@ -228,15 +238,13 @@ namespace ZombieEscape
                 return;
             }
 
-            if (currentLevel < 3)
+            if (currentLevel < FinalLevel)
             {
                 currentLevel++;
                 ResetSector();
                 bootstrap.BuildLevel(currentLevel);
                 ApplySelectedCharacter();
-                ShowMessage(currentLevel == 2
-                    ? "LEVEL 2: Cross the loading bay."
-                    : "LEVEL 3: Find the terminal keycard and reach extraction.", 5f);
+                ShowMessage($"SECTOR {currentLevel}: {SectorNames[currentLevel]}. Find the keycard.", 5f);
                 return;
             }
 
@@ -299,7 +307,7 @@ namespace ZombieEscape
             DrawText(new Rect(790, 112, 390, 24), "MISSION BRIEF", 14, Amber,
                 TextAnchor.MiddleLeft, FontStyle.Bold, monoFont);
             DrawText(new Rect(790, 145, 382, 72),
-                "Find a keycard in each sector. Escape through the offices, loading bay, and transit terminal.",
+                "Find a keycard in each sector. Survive five locations and reach the final evacuation point.",
                 17, Bone, TextAnchor.UpperLeft, FontStyle.Normal, bodyFont);
             DrawText(new Rect(70, 317, 1140, 30), "SELECT YOUR SURVIVOR", 18, Bone,
                 TextAnchor.MiddleLeft, FontStyle.Bold, displayFont);
@@ -331,7 +339,7 @@ namespace ZombieEscape
 
             if (instructions)
             {
-                DrawInfoRow(203, "OBJECTIVE", "Find the red keycard, open the security door, and enter the green exit. Repeat across three sectors.");
+                DrawInfoRow(203, "OBJECTIVE", "Find the red keycard, open the security door, and enter the green exit. Repeat across five sectors.");
                 DrawInfoRow(280, "CONTROLS", "Use WASD or arrow keys to move and face a direction. Press Space to strike in front of you.");
                 DrawInfoRow(357, "SURVIVAL", "Three hits end the run. Green medkits restore one unit. Yellow supplies improve your extraction score.");
                 DrawInfoRow(434, "STRATEGY", "Scout outruns threats. Guardian has the widest strike. Break line of sight behind solid cover to lose a chase.");
@@ -394,13 +402,9 @@ namespace ZombieEscape
 
         private void DrawHud()
         {
-            Color accent = currentLevel == 1 ? Evacuation
-                : currentLevel == 2 ? Amber : Blood;
+            Color accent = currentLevel == 1 || currentLevel == 4 ? Evacuation
+                : currentLevel == 2 || currentLevel == 5 ? Amber : Blood;
             bool hasKey = HasKey("ExitKey");
-            string sector = currentLevel == 1 ? "ABANDONED OFFICES"
-                : currentLevel == 2 ? "NIGHT LOADING BAY" : "TRANSIT TERMINAL";
-            string destination = currentLevel == 1 ? "OFFICE EXIT"
-                : currentLevel == 2 ? "BAY EXIT" : "EXTRACTION";
 
             // Keep the HUD in the strip above the map.
             FillRect(new Rect(0, 0, 1280, 151), new Color(0.025f, 0.021f, 0.022f, 1f));
@@ -413,7 +417,7 @@ namespace ZombieEscape
             }
 
             DrawHealthPanel(accent);
-            DrawObjectivePanel(accent, hasKey, sector, destination);
+            DrawObjectivePanel(accent, hasKey);
             DrawStatusPanel(accent, hasKey);
         }
 
@@ -440,19 +444,19 @@ namespace ZombieEscape
             }
         }
 
-        private void DrawObjectivePanel(Color accent, bool hasKey, string sector, string destination)
+        private void DrawObjectivePanel(Color accent, bool hasKey)
         {
             string objective = !hasKey ? "FIND THE SECURITY KEY"
-                : gateOpened ? $"REACH {destination}" : "UNLOCK THE RED GATE";
+                : gateOpened ? $"REACH {Destinations[currentLevel]}" : "UNLOCK THE RED GATE";
             string hint = !hasKey ? "Follow the red beacon to the keycard"
                 : gateOpened ? "Enter the green exit zone" : "Touch the red gate to unlock it";
 
             DrawPanel(new Rect(354, 16, 548, 120), accent, 0.96f);
-            DrawText(new Rect(376, 28, 335, 18), $"SECTOR 0{currentLevel} / 03  //  {sector}", 11, accent,
+            DrawText(new Rect(376, 28, 335, 18), $"SECTOR 0{currentLevel} / 0{FinalLevel}  //  {SectorNames[currentLevel]}", 11, accent,
                 TextAnchor.MiddleLeft, FontStyle.Bold, monoFont);
-            for (int stage = 1; stage <= 3; stage++)
+            for (int stage = 1; stage <= FinalLevel; stage++)
             {
-                FillRect(new Rect(760 + (stage - 1) * 39, 34, 29, 5),
+                FillRect(new Rect(724 + (stage - 1) * 32, 34, 24, 5),
                     stage <= currentLevel ? accent : new Color(0.18f, 0.25f, 0.27f));
             }
             DrawText(new Rect(376, 50, 500, 31), objective, 23, Bone,
@@ -501,7 +505,7 @@ namespace ZombieEscape
             DrawTextShadow(new Rect(330, 169, 620, 100), won ? "EXTRACTED" : "OVERRUN", 65, Bone,
                 TextAnchor.MiddleCenter, displayFont, 3f);
             DrawText(new Rect(360, 273, 560, 48),
-                won ? "All three sectors cleared. You made it beyond the quarantine line."
+                won ? "All five sectors cleared. You made it beyond the quarantine line."
                     : "All three vital units were lost to the infected.",
                 18, Bone, TextAnchor.MiddleCenter, FontStyle.Normal, bodyFont);
 

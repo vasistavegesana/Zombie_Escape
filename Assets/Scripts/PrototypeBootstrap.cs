@@ -61,7 +61,15 @@ namespace ZombieEscape
             levelRoot = new GameObject($"Level {levelNumber}");
             CreateBoundaries(levelNumber);
 
-            if (levelNumber == 3)
+            if (levelNumber == 5)
+            {
+                CreateLevelFive();
+            }
+            else if (levelNumber == 4)
+            {
+                CreateLevelFour();
+            }
+            else if (levelNumber == 3)
             {
                 CreateLevelThree();
             }
@@ -111,11 +119,13 @@ namespace ZombieEscape
 
         private void CreateBoundaries(int levelNumber)
         {
-            Color floor = levelNumber == 1
-                ? new Color(0.09f, 0.12f, 0.15f)
+            Color floor = levelNumber == 1 ? new Color(0.09f, 0.12f, 0.15f)
+                : levelNumber == 4 ? new Color(0.07f, 0.13f, 0.11f)
+                : levelNumber == 5 ? new Color(0.14f, 0.10f, 0.10f)
                 : new Color(0.075f, 0.085f, 0.12f);
-            Color wall = levelNumber == 1
-                ? new Color(0.25f, 0.31f, 0.36f)
+            Color wall = levelNumber == 1 ? new Color(0.25f, 0.31f, 0.36f)
+                : levelNumber == 4 ? new Color(0.19f, 0.31f, 0.26f)
+                : levelNumber == 5 ? new Color(0.39f, 0.27f, 0.24f)
                 : new Color(0.27f, 0.22f, 0.34f);
             CreateVisual("Floor", Vector2.zero, new Vector2(26f, 14f), floor, -10);
 
@@ -221,6 +231,64 @@ namespace ZombieEscape
             CreateZombie("Platform Infected", new Vector2(4f, -1.4f), 2.4f, Color.green);
             CreateZombie("Platform Runner", new Vector2(8.5f, -4.9f), 3f, Color.yellow);
             CreateZombie("Extraction Tracker", new Vector2(8.8f, 4.7f), 2.5f, new Color(0.55f, 0.6f, 1f), true);
+            CreateExit(new Vector2(11f, 5f));
+        }
+
+        private void CreateLevelFour()
+        {
+            Color concrete = new Color(0.19f, 0.31f, 0.26f);
+            Color machinery = new Color(0.38f, 0.43f, 0.28f);
+
+            // Water treatment plant: a single gated channel and winding machinery lanes.
+            CreateWall("Channel North", new Vector2(1.5f, 4f), new Vector2(0.55f, 6f), concrete);
+            CreateWall("Channel South", new Vector2(1.5f, -4f), new Vector2(0.55f, 6f), concrete);
+            CreateDoor(new Vector2(1.5f, 0f), new Vector2(0.7f, 2f));
+            CreateWall("Filter Tank A", new Vector2(-8f, 1f), new Vector2(2.2f, 1.4f), machinery);
+            CreateWall("Filter Tank B", new Vector2(-4.3f, -2.5f), new Vector2(2.3f, 1f), machinery);
+            CreateWall("Pipe Rack", new Vector2(-1.8f, 3.2f), new Vector2(2.1f, 0.65f), concrete);
+            CreateWall("Pump Station", new Vector2(5f, -3.7f), new Vector2(2.5f, 1.2f), machinery);
+            CreateWall("Treatment Tank", new Vector2(7.7f, 2.5f), new Vector2(2.6f, 1.3f), machinery);
+            CreateWall("Service Pipes", new Vector2(9f, -1f), new Vector2(0.7f, 2.4f), concrete);
+
+            CreatePlayer(new Vector2(-10.5f, -5f));
+            CreatePickup("Treatment Keycard", new Vector2(-10f, 4.5f), PickupType.Key, "ExitKey", 1, Color.red);
+            CreatePickup("Pump Medkit", new Vector2(-4.6f, 4.7f), PickupType.Health, "Health", 1, Color.green);
+            CreatePickup("Filter Supplies", new Vector2(-5.2f, -5f), PickupType.Supplies, "Supplies", 2, Color.yellow);
+            CreatePickup("Treatment Supplies", new Vector2(6f, 4.9f), PickupType.Supplies, "Supplies", 2, Color.yellow);
+            CreateZombie("Filter Guard", new Vector2(-7f, 3.1f), 2.4f, Color.green);
+            CreateZombie("Pipe Runner", new Vector2(-2.4f, -4.4f), 2.9f, Color.yellow);
+            CreateZombie("Channel Infected", new Vector2(-0.7f, 0f), 2.55f, Color.green);
+            CreateZombie("Pump Runner", new Vector2(5.5f, 3.4f), 3f, Color.yellow);
+            CreateZombie("Treatment Tracker", new Vector2(10f, -3.8f), 2.6f, new Color(0.55f, 0.6f, 1f), true);
+            CreateExit(new Vector2(11f, 5f));
+        }
+
+        private void CreateLevelFive()
+        {
+            Color steel = new Color(0.39f, 0.27f, 0.24f);
+            Color cargo = new Color(0.44f, 0.36f, 0.27f);
+
+            // Final quarantine checkpoint: the security gate separates entry from evacuation.
+            CreateWall("Checkpoint North", new Vector2(2.5f, 4f), new Vector2(0.55f, 6f), steel);
+            CreateWall("Checkpoint South", new Vector2(2.5f, -4f), new Vector2(0.55f, 6f), steel);
+            CreateDoor(new Vector2(2.5f, 0f), new Vector2(0.7f, 2f));
+            CreateWall("Inspection Booth", new Vector2(-8.4f, 1.6f), new Vector2(2.2f, 1.3f), steel);
+            CreateWall("Cargo Barrier A", new Vector2(-4.8f, -2.9f), new Vector2(2.6f, 0.8f), cargo);
+            CreateWall("Cargo Barrier B", new Vector2(-2f, 3.1f), new Vector2(2.2f, 0.8f), cargo);
+            CreateWall("Evacuation Van", new Vector2(6.5f, -3.9f), new Vector2(3.1f, 1.2f), steel);
+            CreateWall("Searchlight Base", new Vector2(7.2f, 2.3f), new Vector2(1f, 1.7f), cargo);
+            CreateWall("Last Barricade", new Vector2(10f, -0.5f), new Vector2(0.7f, 2.2f), cargo);
+
+            CreatePlayer(new Vector2(-10.5f, -5f));
+            CreatePickup("Final Keycard", new Vector2(-10f, 4.6f), PickupType.Key, "ExitKey", 1, Color.red);
+            CreatePickup("Checkpoint Medkit", new Vector2(-3.5f, 4.8f), PickupType.Health, "Health", 1, Color.green);
+            CreatePickup("Cargo Supplies", new Vector2(-5f, -5f), PickupType.Supplies, "Supplies", 2, Color.yellow);
+            CreatePickup("Evacuation Supplies", new Vector2(5f, 4.9f), PickupType.Supplies, "Supplies", 2, Color.yellow);
+            CreateZombie("Booth Infected", new Vector2(-7f, 3.3f), 2.5f, Color.green);
+            CreateZombie("Checkpoint Runner", new Vector2(-3.5f, -4.6f), 3f, Color.yellow);
+            CreateZombie("Gate Infected", new Vector2(0f, 0f), 2.7f, Color.green);
+            CreateZombie("Van Runner", new Vector2(6f, 3.6f), 3.1f, Color.yellow);
+            CreateZombie("Evacuation Tracker", new Vector2(10.4f, -3.5f), 2.7f, new Color(0.55f, 0.6f, 1f), true);
             CreateExit(new Vector2(11f, 5f));
         }
 
