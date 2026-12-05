@@ -8,6 +8,7 @@ namespace ZombieEscape
         [SerializeField] private PickupType pickupType;
         [SerializeField] private string itemId = "Item";
         [SerializeField] private int amount = 1;
+        private GameObject worldLabel;
         private Vector3 baseScale;
         private Vector3 basePosition;
 
@@ -16,6 +17,11 @@ namespace ZombieEscape
             pickupType = type;
             itemId = id;
             amount = pickupAmount;
+        }
+
+        public void ConfigureWorldLabel(GameObject label)
+        {
+            worldLabel = label;
         }
 
         private void Awake()
@@ -41,6 +47,7 @@ namespace ZombieEscape
             }
 
             GameManager.Instance.Collect(pickupType, itemId, amount);
+            if (worldLabel != null) Destroy(worldLabel);
             Destroy(gameObject);
         }
     }

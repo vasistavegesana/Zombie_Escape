@@ -117,12 +117,7 @@ namespace ZombieEscape
             Color wall = levelNumber == 1
                 ? new Color(0.25f, 0.31f, 0.36f)
                 : new Color(0.27f, 0.22f, 0.34f);
-
             CreateVisual("Floor", Vector2.zero, new Vector2(26f, 14f), floor, -10);
-            CreateVisual("Floor Accent Top", new Vector2(0f, 5.9f), new Vector2(25.5f, 0.13f),
-                levelNumber == 1 ? new Color(0.08f, 0.5f, 0.52f) : new Color(0.46f, 0.2f, 0.58f), -8);
-            CreateVisual("Floor Accent Bottom", new Vector2(0f, -5.9f), new Vector2(25.5f, 0.13f),
-                levelNumber == 1 ? new Color(0.08f, 0.5f, 0.52f) : new Color(0.46f, 0.2f, 0.58f), -8);
 
             CreateWall("North Wall", new Vector2(0f, 7f), new Vector2(26.6f, 0.5f), wall);
             CreateWall("South Wall", new Vector2(0f, -7f), new Vector2(26.6f, 0.5f), wall);
@@ -146,11 +141,6 @@ namespace ZombieEscape
             CreateVisual("Emergency Light A", new Vector2(-10.8f, 5.8f), new Vector2(2.2f, 0.22f), glow, -4);
             CreateVisual("Emergency Light B", new Vector2(9.8f, -5.8f), new Vector2(2.2f, 0.22f), glow, -4);
 
-            CreateLabel("LEVEL 1  -  ABANDONED OFFICES", new Vector2(0f, 6.25f), new Color(0.35f, 0.9f, 0.92f), 30);
-            CreateLabel("START", new Vector2(-10.5f, -5.9f), Color.cyan, 42);
-            CreateLabel("SECURITY KEYCARD", new Vector2(-9f, 4.45f), new Color(1f, 0.35f, 0.25f), 36);
-            CreateLabel("LOCKED SECURITY DOOR", new Vector2(-3f, 1.1f), new Color(1f, 0.45f, 0.35f), 34);
-            CreateLabel("EXIT", new Vector2(10.5f, 5.8f), new Color(0.35f, 1f, 0.45f), 42);
         }
 
         private void CreateLevelOneGameplay()
@@ -188,11 +178,6 @@ namespace ZombieEscape
             CreateWall("Hazard Barrier A", new Vector2(-9f, -1.3f), new Vector2(2.4f, 0.28f), hazard);
             CreateWall("Hazard Barrier B", new Vector2(6.5f, 5f), new Vector2(2.4f, 0.28f), hazard);
 
-            CreateLabel("LEVEL 2  -  NIGHT LOADING BAY", new Vector2(0f, 6.25f), new Color(0.84f, 0.45f, 1f), 30);
-            CreateLabel("START", new Vector2(-10.5f, 5.8f), new Color(0.65f, 0.4f, 1f), 42);
-            CreateLabel("SECURITY KEYCARD", new Vector2(-0.5f, -5.8f), new Color(1f, 0.35f, 0.25f), 36);
-            CreateLabel("SECURITY DOOR", new Vector2(3f, 0.3f), new Color(1f, 0.45f, 0.35f), 32);
-            CreateLabel("EXIT TO TRANSIT", new Vector2(10.5f, -5.8f), new Color(0.35f, 1f, 0.45f), 36);
         }
 
         private void CreateLevelTwoGameplay()
@@ -225,10 +210,7 @@ namespace ZombieEscape
             CreateWall("Ticket Booth", new Vector2(-8.5f, 0f), new Vector2(1.6f, 3f), steel);
             CreateWall("Platform Barrier", new Vector2(5.5f, -3.2f), new Vector2(5.6f, 0.45f), steel);
             CreateWall("Signal Cabinet", new Vector2(9.5f, 0.6f), new Vector2(0.9f, 2.4f), steel);
-            CreateLabel("LEVEL 3  -  TRANSIT TERMINAL", new Vector2(0f, 6.25f), amber, 32);
             CreateLabel("TRAIN CAR", new Vector2(4.2f, 2.6f), amber, 30);
-            CreateLabel("SECURITY KEYCARD", new Vector2(-7f, 5.7f), Color.red, 32);
-            CreateLabel("EXTRACTION", new Vector2(10.4f, 5.9f), Color.green, 36);
             CreatePlayer(new Vector2(-11f, -5f));
             CreatePickup("Terminal Keycard", new Vector2(-7f, 4.8f), PickupType.Key, "ExitKey", 1, Color.red);
             CreatePickup("Platform Medkit", new Vector2(3.5f, -4.8f), PickupType.Health, "Health", 1, Color.green);
@@ -270,7 +252,9 @@ namespace ZombieEscape
             GameObject door = CreateVisual("Locked Security Door", position, size,
                 new Color(0.9f, 0.13f, 0.12f), 5);
             door.AddComponent<BoxCollider2D>();
-            door.AddComponent<LockedDoor2D>();
+            LockedDoor2D controller = door.AddComponent<LockedDoor2D>();
+            controller.ConfigureWorldLabel(CreateLabel("SECURITY DOOR",
+                position + Vector2.up * (size.y * 0.5f + 0.2f), new Color(1f, 0.45f, 0.35f), 32));
         }
 
         private void CreateExit(Vector2 position)
@@ -279,6 +263,7 @@ namespace ZombieEscape
                 new Color(0.1f, 0.85f, 0.28f, 0.7f), 1);
             exit.AddComponent<BoxCollider2D>();
             exit.AddComponent<ExitZone2D>();
+            CreateLabel("EXIT", position, Color.white, 36);
         }
 
         private GameObject CreateVisual(string objectName, Vector2 position, Vector2 size, Color color, int order,
@@ -313,21 +298,28 @@ namespace ZombieEscape
 
         private void CreatePickup(string objectName, Vector2 position, PickupType type, string itemId, int amount, Color color)
         {
-            bool isKey = type == PickupType.Key && keycardSprite != null;
-            Vector2 size = isKey ? new Vector2(0.95f, 0.95f) : new Vector2(0.55f, 0.55f);
-            GameObject pickup = CreateVisual(objectName, position, size, isKey ? Color.white : color, 8,
-                isKey ? keycardSprite : null);
+            bool hasKeyArt = type == PickupType.Key && keycardSprite != null;
+            Vector2 size = hasKeyArt ? new Vector2(0.95f, 0.95f) : new Vector2(0.55f, 0.55f);
+            GameObject pickup = CreateVisual(objectName, position, size, hasKeyArt ? Color.white : color, 8,
+                hasKeyArt ? keycardSprite : null);
             CircleCollider2D collider = pickup.AddComponent<CircleCollider2D>();
-            collider.radius = isKey ? 0.7f : 0.5f;
+            collider.radius = hasKeyArt ? 0.7f : 0.5f;
             Pickup2D component = pickup.AddComponent<Pickup2D>();
             component.Configure(type, itemId, amount);
 
-            if (isKey)
+            if (type == PickupType.Key)
             {
-                GameObject beacon = CreateVisual("Keycard Beacon", position, new Vector2(2.2f, 0.08f),
-                    new Color(1f, 0.08f, 0.08f, 0.42f), 6);
-                KeycardBeacon pulse = beacon.AddComponent<KeycardBeacon>();
-                pulse.Configure(pickup.transform);
+                float labelOffset = position.y < -4f ? -0.8f : 0.8f;
+                GameObject label = CreateLabel("SECURITY KEYCARD",
+                    position + Vector2.up * labelOffset, new Color(1f, 0.35f, 0.25f), 36);
+                component.ConfigureWorldLabel(label);
+
+                if (hasKeyArt)
+                {
+                    GameObject beacon = CreateVisual("Keycard Beacon", position, new Vector2(2.2f, 0.08f),
+                        new Color(1f, 0.08f, 0.08f, 0.42f), 6);
+                    beacon.AddComponent<KeycardBeacon>().Configure(pickup.transform);
+                }
             }
         }
 
@@ -344,7 +336,7 @@ namespace ZombieEscape
             }
         }
 
-        private void CreateLabel(string text, Vector2 position, Color color, int fontSize)
+        private GameObject CreateLabel(string text, Vector2 position, Color color, int fontSize)
         {
             GameObject labelObject = new GameObject($"Label {text}");
             labelObject.transform.SetParent(levelRoot.transform);
@@ -357,6 +349,7 @@ namespace ZombieEscape
             label.alignment = TextAlignment.Center;
             label.color = color;
             labelObject.GetComponent<MeshRenderer>().sortingOrder = 20;
+            return labelObject;
         }
     }
 }

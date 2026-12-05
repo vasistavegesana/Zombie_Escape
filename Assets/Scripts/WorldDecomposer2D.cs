@@ -17,8 +17,6 @@ namespace ZombieEscape
         private bool rebuildRequested;
 
         public float NodeSize => nodeSize;
-        public int Rows => rows;
-        public int Columns => columns;
 
         public void Configure(Vector2 minimum, Vector2 size, float cellSize)
         {
@@ -167,22 +165,21 @@ namespace ZombieEscape
 
         private bool TryGetNearestWalkableCell(Vector2 position, out Vector2Int result)
         {
-            int column = Mathf.Clamp(Mathf.FloorToInt((position.x - worldMin.x) / nodeSize), 0, columns - 1);
-            int row = Mathf.Clamp(Mathf.FloorToInt((position.y - worldMin.y) / nodeSize), 0, rows - 1);
-            if (IsWalkable(row, column))
+            Vector2Int cell = GetCell(position);
+            if (IsWalkable(cell.x, cell.y))
             {
-                result = new Vector2Int(row, column);
+                result = cell;
                 return true;
             }
 
             int maxRadius = Mathf.Max(rows, columns);
             for (int radius = 1; radius <= maxRadius; radius++)
             {
-                for (int r = row - radius; r <= row + radius; r++)
+                for (int r = cell.x - radius; r <= cell.x + radius; r++)
                 {
-                    for (int c = column - radius; c <= column + radius; c++)
+                    for (int c = cell.y - radius; c <= cell.y + radius; c++)
                     {
-                        if (Mathf.Abs(r - row) != radius && Mathf.Abs(c - column) != radius) continue;
+                        if (Mathf.Abs(r - cell.x) != radius && Mathf.Abs(c - cell.y) != radius) continue;
                         if (!IsWalkable(r, c)) continue;
                         result = new Vector2Int(r, c);
                         return true;
