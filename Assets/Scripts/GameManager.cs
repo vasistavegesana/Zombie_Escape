@@ -4,7 +4,6 @@ using UnityEngine;
 
 namespace ZombieEscape
 {
-    // Owns the menu, character selection, level progression, health, and HUD.
     public class GameManager : MonoBehaviour
     {
         public static GameManager Instance { get; private set; }
@@ -52,8 +51,6 @@ namespace ZombieEscape
 
         private void InitializeFonts()
         {
-            // Dynamic system fonts keep this code-generated project self-contained while
-            // giving the interface a much stronger identity than Unity's default typeface.
             displayFont = Font.CreateDynamicFontFromOSFont(
                 new[] { "Avenir Next Condensed", "Arial Narrow", "Helvetica Neue" }, 64);
             bodyFont = Font.CreateDynamicFontFromOSFont(
@@ -190,7 +187,6 @@ namespace ZombieEscape
                 return;
             }
 
-            // Every completed zombie attack removes exactly one of the three health units.
             currentHealth = Mathf.Max(0, currentHealth - 1);
             safeUntil = Time.time + 0.65f;
             damageFlashUntil = Time.unscaledTime + 0.22f;
@@ -409,8 +405,7 @@ namespace ZombieEscape
         {
             Color accent = currentLevel == 1 ? new Color(0.18f, 0.94f, 0.86f) : new Color(0.78f, 0.42f, 1f);
 
-            // Matches the camera's reserved viewport margin. This solid command
-            // strip makes the HUD feel intentional and keeps gameplay fully clear.
+            // Keep the HUD in the strip above the map.
             FillRect(new Rect(0, 0, 1280, 151), new Color(0.008f, 0.016f, 0.021f, 1f));
             FillRect(new Rect(0, 149, 1280, 2), new Color(accent.r, accent.g, accent.b, 0.5f));
 

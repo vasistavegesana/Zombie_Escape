@@ -2,7 +2,6 @@ using UnityEngine;
 
 namespace ZombieEscape
 {
-    // Builds the three sectors from reusable scene objects.
     public class PrototypeBootstrap : MonoBehaviour
     {
         private Sprite squareSprite;
@@ -77,8 +76,7 @@ namespace ZombieEscape
                 CreateLevelOneGameplay();
             }
 
-            // Build the weighted navigation grid after all level colliders exist.
-            // Call Rebuild again after any later environment edit at runtime.
+            // Build the grid once the walls and doors are in place.
             GameObject navigationObject = new GameObject("World Decomposer");
             navigationObject.transform.SetParent(levelRoot.transform);
             WorldDecomposer2D decomposer = navigationObject.AddComponent<WorldDecomposer2D>();

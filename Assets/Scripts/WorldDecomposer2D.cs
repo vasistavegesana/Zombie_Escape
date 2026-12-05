@@ -3,10 +3,6 @@ using UnityEngine;
 
 namespace ZombieEscape
 {
-    /// <summary>
-    /// Samples the 2D world into weighted navigation cells. Solid scenery is
-    /// impassable; cells near scenery remain walkable but receive a higher cost.
-    /// </summary>
     public class WorldDecomposer2D : MonoBehaviour
     {
         [SerializeField] private Vector2 worldMin = new Vector2(-13f, -7f);
@@ -32,7 +28,6 @@ namespace ZombieEscape
             Rebuild();
         }
 
-        /// <summary>Re-sample after creating, moving, or removing solid scenery.</summary>
         public void Rebuild()
         {
             rebuildRequested = false;
@@ -41,9 +36,7 @@ namespace ZombieEscape
             rows = Mathf.Max(1, Mathf.FloorToInt(worldSize.y / nodeSize));
             terrainCosts = new float[rows, columns];
 
-            // 2D equivalent of sampling downward: query the center of each cell.
-            // Expanding the query by the agent's clearance keeps paths wide enough
-            // for the zombie collider to pass through.
+            // Leave enough room for the zombie collider.
             Vector2 solidQuerySize = Vector2.one * Mathf.Max(0.05f, nodeSize - 0.04f + agentClearance);
             for (int row = 0; row < rows; row++)
             {
@@ -56,8 +49,7 @@ namespace ZombieEscape
                 }
             }
 
-            // Penalize cells close to obstacles so A* favors roomier routes while
-            // still allowing a narrow route when it is the only viable one.
+            // Cells near walls cost more to cross.
             float clearanceRadius = nodeSize * 2.5f;
             for (int row = 0; row < rows; row++)
             {
@@ -81,7 +73,7 @@ namespace ZombieEscape
             }
         }
 
-        /// <summary>Queue a resample for LateUpdate, safe to call from physics callbacks.</summary>
+        // Rebuild after the physics callback finishes.
         public void RequestRebuild()
         {
             rebuildRequested = true;

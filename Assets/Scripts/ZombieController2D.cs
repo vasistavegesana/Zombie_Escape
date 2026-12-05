@@ -158,8 +158,7 @@ namespace ZombieEscape
             if (Vector2.Distance(position, target) <= arrival) return true;
             if (WorldDecomposer2D.HasClearLine(position, target))
             {
-                // Keep A* responsible for routing around solid geometry. On a clear
-                // final segment, aim at the exact target instead of its cell center.
+                // Aim directly at the target on the last clear step.
                 if (Vector2.Distance(position, target) <= world.NodeSize * 1.5f)
                 {
                     Move(target, speedScale);
