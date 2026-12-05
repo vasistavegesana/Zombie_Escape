@@ -61,33 +61,17 @@ namespace ZombieEscape
             levelRoot = new GameObject($"Level {levelNumber}");
             CreateBoundaries(levelNumber);
 
-            if (levelNumber == 5)
+            switch (levelNumber)
             {
-                CreateLevelFive();
-            }
-            else if (levelNumber == 4)
-            {
-                CreateLevelFour();
-            }
-            else if (levelNumber == 3)
-            {
-                CreateLevelThree();
-            }
-            else if (levelNumber == 2)
-            {
-                CreateLevelTwoEnvironment();
-                CreateLevelTwoGameplay();
-            }
-            else
-            {
-                CreateLevelOneEnvironment();
-                CreateLevelOneGameplay();
+                case 5: CreateLevelFive(); break;
+                case 4: CreateLevelFour(); break;
+                case 3: CreateLevelThree(); break;
+                case 2: CreateLevelTwoEnvironment(); CreateLevelTwoGameplay(); break;
+                default: CreateLevelOneEnvironment(); CreateLevelOneGameplay(); break;
             }
 
-            // Build the grid once the walls and doors are in place.
-            GameObject navigationObject = new GameObject("World Decomposer");
-            navigationObject.transform.SetParent(levelRoot.transform);
-            WorldDecomposer2D decomposer = navigationObject.AddComponent<WorldDecomposer2D>();
+            WorldDecomposer2D decomposer = new GameObject("World Decomposer").AddComponent<WorldDecomposer2D>();
+            decomposer.transform.SetParent(levelRoot.transform);
             decomposer.Configure(new Vector2(-13f, -7f), new Vector2(26f, 14f), 0.5f);
         }
 
@@ -150,7 +134,6 @@ namespace ZombieEscape
             CreateWall("Barricade", new Vector2(8.2f, 1f), new Vector2(3.2f, 0.65f), furniture);
             CreateVisual("Emergency Light A", new Vector2(-10.8f, 5.8f), new Vector2(2.2f, 0.22f), glow, -4);
             CreateVisual("Emergency Light B", new Vector2(9.8f, -5.8f), new Vector2(2.2f, 0.22f), glow, -4);
-
         }
 
         private void CreateLevelOneGameplay()
@@ -187,7 +170,6 @@ namespace ZombieEscape
             CreateWall("Cargo Stack E", new Vector2(8.5f, -3.1f), new Vector2(3.5f, 0.8f), crate);
             CreateWall("Hazard Barrier A", new Vector2(-9f, -1.3f), new Vector2(2.4f, 0.28f), hazard);
             CreateWall("Hazard Barrier B", new Vector2(6.5f, 5f), new Vector2(2.4f, 0.28f), hazard);
-
         }
 
         private void CreateLevelTwoGameplay()
@@ -212,7 +194,6 @@ namespace ZombieEscape
         private void CreateLevelThree()
         {
             Color steel = new Color(0.28f, 0.33f, 0.39f);
-            Color amber = new Color(0.98f, 0.65f, 0.28f);
             CreateWall("West Checkpoint Wall", new Vector2(-2f, -4.2f), new Vector2(0.5f, 5.6f), steel);
             CreateWall("East Checkpoint Wall", new Vector2(-2f, 4.2f), new Vector2(0.5f, 5.6f), steel);
             CreateDoor(new Vector2(-2f, 0f), new Vector2(0.7f, 2.8f));
@@ -220,17 +201,18 @@ namespace ZombieEscape
             CreateWall("Ticket Booth", new Vector2(-8.5f, 0f), new Vector2(1.6f, 3f), steel);
             CreateWall("Platform Barrier", new Vector2(5.5f, -3.2f), new Vector2(5.6f, 0.45f), steel);
             CreateWall("Signal Cabinet", new Vector2(9.5f, 0.6f), new Vector2(0.9f, 2.4f), steel);
-            CreateLabel("TRAIN CAR", new Vector2(4.2f, 2.6f), amber, 30);
+            CreateWall("Platform Luggage", new Vector2(0.2f, -2.1f), new Vector2(1.4f, 0.7f), steel);
             CreatePlayer(new Vector2(-11f, -5f));
-            CreatePickup("Terminal Keycard", new Vector2(-7f, 4.8f), PickupType.Key, "ExitKey", 1, Color.red);
-            CreatePickup("Platform Medkit", new Vector2(3.5f, -4.8f), PickupType.Health, "Health", 1, Color.green);
-            CreatePickup("Booth Supplies", new Vector2(-5f, -4f), PickupType.Supplies, "Supplies", 2, Color.yellow);
-            CreatePickup("Platform Supplies", new Vector2(1f, 4.8f), PickupType.Supplies, "Supplies", 2, Color.yellow);
+            CreateKey("Terminal Keycard", new Vector2(-7f, 4.8f));
+            CreateHealth("Platform Medkit", new Vector2(3.5f, -4.8f));
+            CreateSupplies("Booth Supplies", new Vector2(-5f, -4f));
+            CreateSupplies("Platform Supplies", new Vector2(1f, 4.8f));
             CreateZombie("Booth Guard", new Vector2(-6f, 1.8f), 2.2f, Color.green);
             CreateZombie("Ticket Runner", new Vector2(-4.8f, -2f), 2.85f, Color.yellow);
             CreateZombie("Platform Infected", new Vector2(4f, -1.4f), 2.4f, Color.green);
             CreateZombie("Platform Runner", new Vector2(8.5f, -4.9f), 3f, Color.yellow);
             CreateZombie("Extraction Tracker", new Vector2(8.8f, 4.7f), 2.5f, new Color(0.55f, 0.6f, 1f), true);
+            CreateZombie("Platform Sentry", new Vector2(6.7f, 0f), 2.45f, Color.green);
             CreateExit(new Vector2(11f, 5f));
         }
 
@@ -239,7 +221,7 @@ namespace ZombieEscape
             Color concrete = new Color(0.19f, 0.31f, 0.26f);
             Color machinery = new Color(0.38f, 0.43f, 0.28f);
 
-            // Water treatment plant: a single gated channel and winding machinery lanes.
+            // One gated channel; isolated machines leave broad routes on either side.
             CreateWall("Channel North", new Vector2(1.5f, 4f), new Vector2(0.55f, 6f), concrete);
             CreateWall("Channel South", new Vector2(1.5f, -4f), new Vector2(0.55f, 6f), concrete);
             CreateDoor(new Vector2(1.5f, 0f), new Vector2(0.7f, 2f));
@@ -249,17 +231,20 @@ namespace ZombieEscape
             CreateWall("Pump Station", new Vector2(5f, -3.7f), new Vector2(2.5f, 1.2f), machinery);
             CreateWall("Treatment Tank", new Vector2(7.7f, 2.5f), new Vector2(2.6f, 1.3f), machinery);
             CreateWall("Service Pipes", new Vector2(9f, -1f), new Vector2(0.7f, 2.4f), concrete);
+            CreateWall("Filter Console", new Vector2(-6f, 0f), new Vector2(1.5f, 0.7f), machinery);
 
             CreatePlayer(new Vector2(-10.5f, -5f));
-            CreatePickup("Treatment Keycard", new Vector2(-10f, 4.5f), PickupType.Key, "ExitKey", 1, Color.red);
-            CreatePickup("Pump Medkit", new Vector2(-4.6f, 4.7f), PickupType.Health, "Health", 1, Color.green);
-            CreatePickup("Filter Supplies", new Vector2(-5.2f, -5f), PickupType.Supplies, "Supplies", 2, Color.yellow);
-            CreatePickup("Treatment Supplies", new Vector2(6f, 4.9f), PickupType.Supplies, "Supplies", 2, Color.yellow);
+            CreateKey("Treatment Keycard", new Vector2(-10f, 4.5f));
+            CreateHealth("Pump Medkit", new Vector2(-4.6f, 4.7f));
+            CreateSupplies("Filter Supplies", new Vector2(-5.2f, -5f));
+            CreateSupplies("Treatment Supplies", new Vector2(6f, 4.9f));
             CreateZombie("Filter Guard", new Vector2(-7f, 3.1f), 2.4f, Color.green);
             CreateZombie("Pipe Runner", new Vector2(-2.4f, -4.4f), 2.9f, Color.yellow);
             CreateZombie("Channel Infected", new Vector2(-0.7f, 0f), 2.55f, Color.green);
             CreateZombie("Pump Runner", new Vector2(5.5f, 3.4f), 3f, Color.yellow);
             CreateZombie("Treatment Tracker", new Vector2(10f, -3.8f), 2.6f, new Color(0.55f, 0.6f, 1f), true);
+            CreateZombie("Tank Infected", new Vector2(7.3f, 0f), 2.6f, Color.green);
+            CreateZombie("Service Guard", new Vector2(-4f, 1.3f), 2.5f, Color.green);
             CreateExit(new Vector2(11f, 5f));
         }
 
@@ -278,17 +263,22 @@ namespace ZombieEscape
             CreateWall("Evacuation Van", new Vector2(6.5f, -3.9f), new Vector2(3.1f, 1.2f), steel);
             CreateWall("Searchlight Base", new Vector2(7.2f, 2.3f), new Vector2(1f, 1.7f), cargo);
             CreateWall("Last Barricade", new Vector2(10f, -0.5f), new Vector2(0.7f, 2.2f), cargo);
+            CreateWall("Inspection Crate", new Vector2(-6f, 0f), new Vector2(1.5f, 0.7f), cargo);
+            CreateWall("Supply Pallet", new Vector2(5.1f, -1.2f), new Vector2(1.5f, 0.7f), cargo);
 
             CreatePlayer(new Vector2(-10.5f, -5f));
-            CreatePickup("Final Keycard", new Vector2(-10f, 4.6f), PickupType.Key, "ExitKey", 1, Color.red);
-            CreatePickup("Checkpoint Medkit", new Vector2(-3.5f, 4.8f), PickupType.Health, "Health", 1, Color.green);
-            CreatePickup("Cargo Supplies", new Vector2(-5f, -5f), PickupType.Supplies, "Supplies", 2, Color.yellow);
-            CreatePickup("Evacuation Supplies", new Vector2(5f, 4.9f), PickupType.Supplies, "Supplies", 2, Color.yellow);
+            CreateKey("Final Keycard", new Vector2(-10f, 4.6f));
+            CreateHealth("Checkpoint Medkit", new Vector2(-3.5f, 4.8f));
+            CreateSupplies("Cargo Supplies", new Vector2(-5f, -5f));
+            CreateSupplies("Evacuation Supplies", new Vector2(5f, 4.9f));
             CreateZombie("Booth Infected", new Vector2(-7f, 3.3f), 2.5f, Color.green);
             CreateZombie("Checkpoint Runner", new Vector2(-3.5f, -4.6f), 3f, Color.yellow);
             CreateZombie("Gate Infected", new Vector2(0f, 0f), 2.7f, Color.green);
             CreateZombie("Van Runner", new Vector2(6f, 3.6f), 3.1f, Color.yellow);
             CreateZombie("Evacuation Tracker", new Vector2(10.4f, -3.5f), 2.7f, new Color(0.55f, 0.6f, 1f), true);
+            CreateZombie("Inspection Guard", new Vector2(-5f, 1.2f), 2.6f, Color.green);
+            CreateZombie("Evacuation Guard", new Vector2(4.7f, 1.2f), 2.65f, Color.green);
+            CreateZombie("Exit Sentry", new Vector2(9.3f, 2.6f), 2.75f, Color.green);
             CreateExit(new Vector2(11f, 5f));
         }
 
@@ -363,6 +353,15 @@ namespace ZombieEscape
             GameObject wall = CreateVisual(objectName, position, size, color, 0);
             wall.AddComponent<BoxCollider2D>();
         }
+
+        private void CreateKey(string name, Vector2 position) =>
+            CreatePickup(name, position, PickupType.Key, "ExitKey", 1, Color.red);
+
+        private void CreateHealth(string name, Vector2 position) =>
+            CreatePickup(name, position, PickupType.Health, "Health", 1, Color.green);
+
+        private void CreateSupplies(string name, Vector2 position) =>
+            CreatePickup(name, position, PickupType.Supplies, "Supplies", 2, Color.yellow);
 
         private void CreatePickup(string objectName, Vector2 position, PickupType type, string itemId, int amount, Color color)
         {
